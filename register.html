@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Register — CampusConnect</title>
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { display: ['Bebas Neue','sans-serif'], body: ['Outfit','sans-serif'] },
+      colors: {
+        cc: { blue:'#0047FF', cyan:'#00E5FF', lime:'#C8FF00', dark:'#05060F', card:'#0D1117' }
+      }
+    }
+  }
+}
+</script>
+
+<style>
+:root {
+  --blue:#0047FF; --cyan:#00E5FF; --lime:#C8FF00;
+  --dark:#05060F; --card:#0D1117;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--dark);color:#fff;overflow-x:hidden;cursor:none;}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{position:fixed;width:12px;height:12px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s,width .2s,height .2s,background .2s;}
+#cursor-ring{position:fixed;width:40px;height:40px;border:1.5px solid var(--cyan);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .12s ease,width .2s,height .2s,opacity .2s;opacity:.6;}
+body:hover #cursor{opacity:1;}
+.cursor-grow #cursor{width:60px;height:60px;background:rgba(0,229,255,.15);}
+.cursor-grow #cursor-ring{width:80px;height:80px;opacity:0;}
+
+/* ── NOISE TEXTURE ── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:.4;
+}
+
+/* ── HERO ── */
+#hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;text-align:center;padding:2rem;}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,71,255,.12) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,71,255,.12) 1px,transparent 1px);
+  background-size:60px 60px;
+  animation:gridDrift 20s linear infinite;
+  z-index:1;
+}
+@keyframes gridDrift{0%{background-position:0 0;}100%{background-position:60px 60px;}}
+
+.hero-glow{
+  position:absolute;
+  width:700px;height:700px;
+  background:radial-gradient(circle,rgba(0,71,255,.35) 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  animation:pulse 4s ease-in-out infinite;
+  z-index:1;
+}
+.hero-glow2{
+  position:absolute;
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(0,229,255,.2) 0%,transparent 70%);
+  top:30%;right:10%;
+  animation:pulse 6s ease-in-out infinite reverse;
+  z-index:1;
+}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.15);}}
+
+.hero-content{position:relative;z-index:3;}
+
+.hero-badge{
+  display:inline-block;
+  border:1px solid rgba(0,229,255,.4);
+  background:rgba(0,229,255,.07);
+  backdrop-filter:blur(10px);
+  color:var(--cyan);
+  font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+  padding:.4rem 1.2rem;border-radius:999px;margin-bottom:2rem;
+  animation:fadeDown .8s ease both;
+}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(4.5rem,13vw,11rem);
+  line-height:.92;
+  letter-spacing:-.02em;
+  animation:fadeUp 1s ease .2s both;
+}
+.hero-title .accent{
+  -webkit-text-stroke:2px var(--cyan);
+  color:transparent;
+  display:inline-block;
+  animation:glitch 8s infinite;
+}
+@keyframes glitch{
+  0%,94%,100%{text-shadow:none;transform:none;}
+  95%{text-shadow:3px 0 var(--blue),-3px 0 var(--cyan);transform:skewX(-2deg);}
+  97%{text-shadow:-3px 0 var(--lime),3px 0 var(--blue);transform:skewX(2deg);}
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
+
+.hero-sub{
+  font-size:clamp(1rem,2.5vw,1.25rem);font-weight:300;color:rgba(255,255,255,.6);
+  max-width:550px;margin:.5rem auto 2.5rem;
+  animation:fadeUp 1s ease .4s both;
+  letter-spacing:.01em;line-height:1.7;
+}
+
+.cta-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;animation:fadeUp 1s ease .6s both;}
+
+.btn-primary{
+  position:relative;overflow:hidden;
+  background:var(--blue);color:#fff;
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;
+  padding:.9rem 2.2rem;border-radius:12px;border:none;cursor:none;
+  transition:transform .2s,box-shadow .2s;
+  box-shadow:0 0 30px rgba(0,71,255,.5);
+  text-decoration:none;display:inline-block;
+}
+.btn-primary::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.15) 50%,transparent 70%);
+  transform:translateX(-100%);transition:transform .5s;
+}
+.btn-primary:hover::after{transform:translateX(100%);}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 0 50px rgba(0,71,255,.8);}
+
+.btn-secondary{
+  position:relative;overflow:hidden;
+  background:transparent;color:var(--lime);
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;
+  padding:.9rem 2.2rem;border-radius:12px;cursor:none;
+  border:2px solid var(--lime);
+  transition:transform .2s,background .2s,color .2s,box-shadow .2s;
+  text-decoration:none;display:inline-block;
+  box-shadow:0 0 20px rgba(200,255,0,.2);
+}
+.btn-secondary:hover{background:var(--lime);color:#000;transform:translateY(-3px);box-shadow:0 0 50px rgba(200,255,0,.5);}
+
+/* ── SCROLL INDICATOR ── */
+.scroll-hint{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  z-index:3;display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  animation:fadeUp 1s ease 1.2s both;
+}
+.scroll-hint span{font-size:.65rem;letter-spacing:.2em;color:rgba(255,255,255,.3);text-transform:uppercase;}
+.scroll-dot{width:6px;height:6px;background:var(--cyan);border-radius:50%;animation:scrollBounce 1.5s ease-in-out infinite;}
+@keyframes scrollBounce{0%,100%{transform:translateY(0);opacity:1;}50%{transform:translateY(8px);opacity:.3;}}
+
+/* ── TICKER ── */
+.ticker-wrap{background:var(--cyan);overflow:hidden;padding:.55rem 0;position:relative;z-index:5;}
+.ticker-track{display:flex;gap:0;white-space:nowrap;animation:ticker 25s linear infinite;}
+.ticker-item{color:#000;font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;padding:0 3rem;}
+.ticker-item::after{content:'★';margin-left:3rem;}
+@keyframes ticker{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* ── SECTION REVEALS ── */
+.reveal{opacity:0;transform:translateY(50px);transition:opacity .8s ease,transform .8s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-left{opacity:0;transform:translateX(-60px);transition:opacity .8s ease,transform .8s ease;}
+.reveal-left.visible{opacity:1;transform:translateX(0);}
+.reveal-right{opacity:0;transform:translateX(60px);transition:opacity .8s ease,transform .8s ease;}
+.reveal-right.visible{opacity:1;transform:translateX(0);}
+
+/* ── SECTION LABEL ── */
+.section-label{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--cyan);
+  margin-bottom:1rem;
+}
+.section-label::before{content:'';width:24px;height:1px;background:var(--cyan);}
+
+/* ── FEATURES ── */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;}
+.feat-card{
+  background:var(--card);border:1px solid rgba(255,255,255,.06);
+  border-radius:20px;padding:2rem;position:relative;overflow:hidden;
+  transition:transform .3s,border-color .3s,box-shadow .3s;cursor:none;
+}
+.feat-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(0,229,255,.1) 0%,transparent 60%);
+  opacity:0;transition:opacity .3s;
+}
+.feat-card:hover::before{opacity:1;}
+.feat-card:hover{transform:translateY(-8px);border-color:rgba(0,229,255,.3);box-shadow:0 20px 60px rgba(0,0,0,.4);}
+.feat-icon{font-size:2.2rem;margin-bottom:1rem;}
+.feat-card h3{font-family:'Bebas Neue';font-size:1.4rem;letter-spacing:.04em;margin-bottom:.5rem;}
+.feat-card p{font-size:.88rem;color:rgba(255,255,255,.5);line-height:1.7;}
+
+/* ── EVENT CARDS ── */
+.event-card{
+  background:var(--card);border-radius:24px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.06);
+  transition:transform .4s cubic-bezier(.175,.885,.32,1.275),box-shadow .4s;
+  cursor:none;position:relative;
+}
+.event-card:hover{transform:translateY(-12px) scale(1.01);box-shadow:0 40px 80px rgba(0,0,0,.6);}
+.event-img-wrap{position:relative;height:220px;overflow:hidden;}
+.event-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease;filter:brightness(.85);}
+.event-card:hover .event-img-wrap img{transform:scale(1.08);}
+.event-img-wrap::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(13,17,23,1) 0%,transparent 60%);
+}
+.event-badge{
+  position:absolute;top:1rem;left:1rem;z-index:2;
+  font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  padding:.3rem .8rem;border-radius:999px;backdrop-filter:blur(8px);
+}
+.badge-cultural{background:rgba(200,0,255,.3);border:1px solid rgba(200,0,255,.5);color:#e879f9;}
+.badge-tech{background:rgba(0,229,255,.15);border:1px solid rgba(0,229,255,.4);color:var(--cyan);}
+.badge-sports{background:rgba(255,140,0,.2);border:1px solid rgba(255,140,0,.5);color:#fb923c;}
+.event-body{padding:1.5rem;}
+.event-meta{font-size:.72rem;color:rgba(255,255,255,.35);margin-bottom:.5rem;letter-spacing:.03em;}
+.event-title{font-family:'Bebas Neue';font-size:1.7rem;letter-spacing:.04em;line-height:1.1;margin-bottom:.6rem;}
+.event-desc{font-size:.85rem;color:rgba(255,255,255,.5);line-height:1.7;margin-bottom:1.2rem;}
+.event-btn{
+  display:inline-block;background:transparent;border:1px solid rgba(255,255,255,.2);
+  color:#fff;font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  padding:.55rem 1.4rem;border-radius:10px;text-decoration:none;
+  transition:background .25s,border-color .25s,color .25s;
+}
+.event-btn:hover{background:var(--blue);border-color:var(--blue);color:#fff;}
+
+/* ── STATS ── */
+.stats-wrap{
+  background:linear-gradient(135deg,rgba(0,71,255,.15) 0%,rgba(0,229,255,.08) 100%);
+  border:1px solid rgba(0,229,255,.15);
+  border-radius:28px;padding:3rem 2rem;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2rem;
+  text-align:center;
+}
+.stat-num{
+  font-family:'Bebas Neue';font-size:clamp(2.8rem,6vw,4.5rem);
+  letter-spacing:.02em;line-height:1;
+  background:linear-gradient(135deg,#fff 30%,var(--cyan) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.stat-label{font-size:.78rem;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;margin-top:.3rem;}
+
+/* ── TWO-PANEL CTA ── */
+.panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+@media(max-width:768px){.panel-grid{grid-template-columns:1fr;}}
+.panel{border-radius:28px;padding:3rem 2.5rem;position:relative;overflow:hidden;}
+.panel-college{background:linear-gradient(135deg,var(--blue) 0%,#002bcc 100%);}
+.panel-student{background:linear-gradient(135deg,#0a1a0a 0%,#061206 100%);border:1px solid rgba(200,255,0,.15);}
+.panel-glow{
+  position:absolute;width:300px;height:300px;border-radius:50%;
+  top:-80px;right:-80px;pointer-events:none;
+}
+.panel-college .panel-glow{background:radial-gradient(circle,rgba(255,255,255,.12) 0%,transparent 70%);}
+.panel-student .panel-glow{background:radial-gradient(circle,rgba(200,255,0,.15) 0%,transparent 70%);}
+.panel h2{font-family:'Bebas Neue';font-size:clamp(2rem,4vw,3rem);letter-spacing:.04em;margin:1rem 0 .8rem;}
+.panel-btn{
+  display:inline-block;font-weight:700;font-size:.9rem;padding:.8rem 2rem;border-radius:12px;
+  text-decoration:none;margin-top:1.5rem;transition:transform .2s,box-shadow .2s;
+}
+.panel-college .panel-btn{background:#fff;color:var(--blue);}
+.panel-college .panel-btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(255,255,255,.2);}
+.panel-student .panel-btn{background:var(--lime);color:#000;}
+.panel-student .panel-btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(200,255,0,.35);}
+
+/* ── GALLERY STRIP ── */
+.gallery-strip{display:flex;gap:1rem;overflow:hidden;padding:1rem 0;}
+.gallery-track{display:flex;gap:1rem;animation:galleryScroll 30s linear infinite;}
+.gallery-track:hover{animation-play-state:paused;}
+.gallery-img{
+  flex-shrink:0;width:280px;height:180px;object-fit:cover;
+  border-radius:16px;filter:brightness(.7) saturate(1.1);
+  transition:filter .3s,transform .3s;
+}
+.gallery-img:hover{filter:brightness(1) saturate(1.3);transform:scale(1.03);}
+@keyframes galleryScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* ── NAV ── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:1rem 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .4s,backdrop-filter .4s;
+}
+.nav.scrolled{background:rgba(5,6,15,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06);}
+.nav-logo{font-family:'Bebas Neue';font-size:1.8rem;letter-spacing:.06em;color:#fff;text-decoration:none;}
+.nav-logo span{color:var(--cyan);}
+.nav-links{display:flex;align-items:center;gap:2rem;}
+.nav-links a{font-size:.85rem;font-weight:500;color:rgba(255,255,255,.6);text-decoration:none;transition:color .2s;cursor:none;}
+.nav-links a:hover{color:#fff;}
+.nav-cta{
+  background:var(--blue);color:#fff;font-weight:700;font-size:.85rem;
+  padding:.55rem 1.4rem;border-radius:10px;text-decoration:none;
+  transition:box-shadow .2s;cursor:none;
+}
+.nav-cta:hover{box-shadow:0 0 25px rgba(0,71,255,.7);}
+@media(max-width:768px){.nav-links{display:none;}}
+
+/* ── FOOTER ── */
+footer{background:#000;border-top:1px solid rgba(255,255,255,.06);padding:4rem 2rem 2rem;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;max-width:1200px;margin:0 auto;}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;gap:2rem;}}
+@media(max-width:500px){.footer-grid{grid-template-columns:1fr;}}
+.footer-logo{font-family:'Bebas Neue';font-size:2rem;letter-spacing:.06em;margin-bottom:.8rem;}
+.footer-logo span{color:var(--cyan);}
+.footer-desc{font-size:.85rem;color:rgba(255,255,255,.35);line-height:1.8;max-width:280px;}
+.footer-heading{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:1.2rem;}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:.65rem;}
+.footer-links a{font-size:.85rem;color:rgba(255,255,255,.5);text-decoration:none;transition:color .2s;}
+.footer-links a:hover{color:var(--cyan);}
+.footer-bottom{max-width:1200px;margin:3rem auto 0;padding-top:2rem;border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.footer-bottom p{font-size:.78rem;color:rgba(255,255,255,.2);}
+
+/* ── MOBILE MENU ── */
+#mob-menu{display:none;position:fixed;inset:0;z-index:200;background:rgba(5,6,15,.97);backdrop-filter:blur(20px);flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;}
+#mob-menu.open{display:flex;}
+#mob-menu a{font-family:'Bebas Neue';font-size:3rem;color:#fff;text-decoration:none;letter-spacing:.05em;transition:color .2s;}
+#mob-menu a:hover{color:var(--cyan);}
+.mob-close{position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;color:#fff;font-size:2rem;cursor:none;}
+
+/* number counter */
+.count-num{display:inline-block;}
+
+
+/* ═══════════════════════════════
+   REGISTRATION PAGE STYLES
+   ═══════════════════════════════ */
+
+.reg-hero{padding:8rem 2rem 2rem;max-width:1200px;margin:0 auto;text-align:center;}
+.reg-hero h1{font-family:'Bebas Neue';font-size:clamp(2.6rem,6vw,4.5rem);letter-spacing:.03em;line-height:1.05;}
+.reg-hero p{color:rgba(255,255,255,.45);max-width:520px;margin:.8rem auto 0;font-size:.95rem;line-height:1.8;}
+
+.reg-wrap{max-width:1200px;margin:0 auto;padding:2rem 2rem 6rem;display:grid;grid-template-columns:1.3fr 1fr;gap:2rem;align-items:start;}
+@media(max-width:900px){.reg-wrap{grid-template-columns:1fr;}}
+
+.reg-card{
+  background:var(--card);border:1px solid rgba(255,255,255,.07);
+  border-radius:24px;padding:2.5rem;
+}
+.reg-card h2{font-family:'Bebas Neue';font-size:1.7rem;letter-spacing:.04em;margin-bottom:.3rem;}
+.reg-card .sub{font-size:.82rem;color:rgba(255,255,255,.4);margin-bottom:1.8rem;}
+
+.field{margin-bottom:1.4rem;}
+.field label{display:block;font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:.5rem;}
+.field .hint{font-size:.74rem;color:rgba(255,255,255,.3);margin-top:.35rem;}
+.field input[type="text"],
+.field input[type="email"],
+.field select{
+  width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);
+  border-radius:10px;padding:.8rem 1rem;color:#fff;font-family:'Outfit',sans-serif;font-size:.92rem;
+  transition:border-color .2s,background .2s;
+}
+.field input::placeholder{color:rgba(255,255,255,.25);}
+.field input:focus,.field select:focus{outline:none;border-color:var(--cyan);background:rgba(0,229,255,.04);}
+.field input.invalid,.field select.invalid{border-color:#ff4d6d;background:rgba(255,77,109,.06);}
+.error-msg{display:none;color:#ff7a90;font-size:.76rem;margin-top:.4rem;}
+.field.has-error .error-msg{display:block;}
+.field.has-error input,.field.has-error select{border-color:#ff4d6d;}
+
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+@media(max-width:560px){.field-row{grid-template-columns:1fr;}}
+
+.chip-group{display:flex;flex-wrap:wrap;gap:.6rem;}
+.chip{
+  border:1.5px solid rgba(255,255,255,.12);border-radius:999px;
+  padding:.5rem 1.1rem;font-size:.82rem;color:rgba(255,255,255,.6);
+  cursor:pointer;user-select:none;transition:all .2s;background:transparent;
+}
+.chip input{display:none;}
+.chip.active{border-color:var(--cyan);background:rgba(0,229,255,.1);color:var(--cyan);}
+
+.geo-row{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;}
+.geo-btn{
+  background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);color:#fff;
+  font-size:.8rem;font-weight:600;padding:.55rem 1.1rem;border-radius:10px;cursor:pointer;
+  transition:border-color .2s,background .2s;white-space:nowrap;
+}
+.geo-btn:hover{border-color:var(--cyan);background:rgba(0,229,255,.08);}
+.geo-status{font-size:.78rem;color:rgba(255,255,255,.4);}
+.geo-status.ok{color:var(--cyan);}
+.geo-status.err{color:#ff7a90;}
+
+.file-drop{
+  border:1.5px dashed rgba(255,255,255,.18);border-radius:12px;
+  padding:1.3rem;text-align:center;cursor:pointer;position:relative;
+  transition:border-color .2s,background .2s;
+}
+.file-drop:hover{border-color:var(--cyan);background:rgba(0,229,255,.04);}
+.file-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.file-drop .ft{font-size:.85rem;color:rgba(255,255,255,.5);}
+#idPreview{margin-top:1rem;max-width:160px;max-height:100px;border-radius:8px;display:none;border:1px solid rgba(0,229,255,.25);}
+
+.draft-note{
+  display:flex;align-items:center;gap:.5rem;font-size:.76rem;color:rgba(255,255,255,.3);
+  margin-bottom:1.6rem;
+}
+.draft-dot{width:7px;height:7px;border-radius:50%;background:rgba(0,229,255,.5);}
+
+.submit-btn{
+  width:100%;background:var(--blue);color:#fff;font-weight:700;font-size:.95rem;
+  padding:1rem;border:none;border-radius:12px;cursor:pointer;
+  box-shadow:0 0 30px rgba(0,71,255,.4);transition:transform .2s,box-shadow .2s;
+}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 0 45px rgba(0,71,255,.65);}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* side panel */
+.side-card{
+  background:var(--card);border:1px solid rgba(255,255,255,.07);
+  border-radius:24px;padding:2rem;margin-bottom:1.5rem;
+}
+.side-card h3{font-family:'Bebas Neue';font-size:1.2rem;letter-spacing:.04em;margin-bottom:.4rem;}
+.side-card p{font-size:.82rem;color:rgba(255,255,255,.42);line-height:1.7;}
+.side-step{display:flex;gap:.8rem;align-items:flex-start;margin-bottom:1.1rem;}
+.side-step .num{
+  width:26px;height:26px;border-radius:50%;background:rgba(0,229,255,.12);color:var(--cyan);
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;
+}
+.side-step .txt{font-size:.82rem;color:rgba(255,255,255,.55);line-height:1.6;}
+
+#passCanvas{width:100%;border-radius:14px;margin-top:1rem;display:none;}
+.success-box{
+  display:none;text-align:center;padding:2.5rem 1.5rem;
+}
+.success-box .tick{
+  width:64px;height:64px;border-radius:50%;background:rgba(0,229,255,.1);
+  display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem;
+  border:1px solid rgba(0,229,255,.3);
+}
+.success-box h2{font-family:'Bebas Neue';font-size:1.8rem;letter-spacing:.04em;margin-bottom:.5rem;}
+.success-box p{font-size:.85rem;color:rgba(255,255,255,.45);max-width:380px;margin:0 auto;}
+.dl-btn{
+  display:inline-block;margin-top:1.3rem;background:var(--lime);color:#000;font-weight:700;
+  font-size:.85rem;padding:.7rem 1.6rem;border-radius:10px;text-decoration:none;
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- MOBILE MENU -->
+<div id="mob-menu">
+  <button class="mob-close" onclick="closeMob()">✕</button>
+  <a href="index.html" onclick="closeMob()">Home</a>
+  <a href="index.html#features" onclick="closeMob()">Features</a>
+  <a href="index.html#events" onclick="closeMob()">Events</a>
+  <a href="index.html#community" onclick="closeMob()">Community</a>
+  <a href="register.html" onclick="closeMob()" style="color:var(--cyan)">Register →</a>
+</div>
+
+<!-- NAV -->
+<nav class="nav scrolled" id="nav">
+  <a href="index.html" class="nav-logo">Campus<span>Connect</span></a>
+  <div class="nav-links">
+    <a href="index.html#features">Features</a>
+    <a href="index.html#events">Events</a>
+    <a href="index.html#community">Community</a>
+    <a href="index.html#colleges">For Colleges</a>
+    <a href="register.html" class="nav-cta">Register Now</a>
+  </div>
+  <button onclick="document.getElementById('mob-menu').classList.add('open')"
+    style="display:none;background:none;border:1px solid rgba(255,255,255,.2);color:#fff;padding:.5rem .8rem;border-radius:8px;cursor:none;font-size:1.1rem;"
+    id="hamburger">☰</button>
+</nav>
+
+<main>
+  <!-- PAGE HEADER -->
+  <header class="reg-hero reveal">
+    <div class="section-label" style="justify-content:center;">Student Registration</div>
+    <h1>REGISTER FOR YOUR <span style="color:var(--cyan);">NEXT EVENT</span></h1>
+    <p>Fill in your details once — save a draft anytime, upload your college ID, and walk away with a digital event pass.</p>
+  </header>
+
+  <div class="reg-wrap">
+
+    <!-- ════════ REGISTRATION FORM ════════ -->
+    <section class="reg-card reveal-left" aria-labelledby="form-heading">
+      <h2 id="form-heading">Student Details</h2>
+      <p class="sub">All fields marked * are required.</p>
+
+      <div class="draft-note">
+        <span class="draft-dot" id="draftDot"></span>
+        <span id="draftStatus">No draft saved yet — your progress will autosave as you type.</span>
+      </div>
+
+      <form id="regForm" novalidate>
+
+        <div class="field" id="f-name">
+          <label for="name">Full Name *</label>
+          <input type="text" id="name" name="name" placeholder="e.g. Aditi Sharma" autocomplete="name"/>
+          <div class="error-msg">Please enter your full name.</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field" id="f-email">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" name="email" placeholder="you@college.edu" autocomplete="email"/>
+            <div class="error-msg">Please enter a valid email address.</div>
+          </div>
+          <div class="field" id="f-collegeId">
+            <label for="collegeIdNo">College ID Number *</label>
+            <input type="text" id="collegeIdNo" name="collegeIdNo" placeholder="e.g. MCA2026045"/>
+            <div class="error-msg">Please enter your college ID number.</div>
+          </div>
+        </div>
+
+        <div class="field" id="f-college">
+          <label for="college">College / Institution *</label>
+          <input type="text" id="college" name="college" placeholder="e.g. Techno International New Town"/>
+          <div class="error-msg">Please enter your college name.</div>
+        </div>
+
+        <div class="field" id="f-event">
+          <label for="event">Select Event *</label>
+          <select id="event" name="event">
+            <option value="">— Choose an event —</option>
+            <option value="Blossoms — Annual Cultural Fest">Blossoms — Annual Cultural Fest</option>
+            <option value="HackSphere 2026">HackSphere 2026</option>
+            <option value="RVCA Annual Sports Fest">RVCA Annual Sports Fest</option>
+          </select>
+          <div class="error-msg">Please select an event to register for.</div>
+        </div>
+
+        <div class="field" id="f-interests">
+          <label>Type of Events You Like *</label>
+          <div class="chip-group" id="interestGroup">
+            <label class="chip"><input type="checkbox" value="Cultural"/>🎭 Cultural</label>
+            <label class="chip"><input type="checkbox" value="Technical"/>💻 Technical</label>
+            <label class="chip"><input type="checkbox" value="Sports"/>⚽ Sports</label>
+            <label class="chip"><input type="checkbox" value="Academic"/>📚 Academic</label>
+            <label class="chip"><input type="checkbox" value="Music"/>🎵 Music</label>
+          </div>
+          <div class="error-msg">Please select at least one event type you're interested in.</div>
+        </div>
+
+        <!-- GEOLOCATION -->
+        <div class="field">
+          <label>Your City</label>
+          <div class="geo-row">
+            <button type="button" class="geo-btn" id="geoBtn" onclick="detectCity()">📍 Detect My City</button>
+            <span class="geo-status" id="geoStatus">Used to show your registration's regional pickup point.</span>
+          </div>
+          <input type="hidden" id="cityField" name="city"/>
+        </div>
+
+        <!-- FILE API: ID CARD UPLOAD -->
+        <div class="field" id="f-idcard">
+          <label for="idCard">Upload College ID Card *</label>
+          <div class="file-drop">
+            <span class="ft" id="idCardLabel">📂 Click to upload a photo of your college ID (JPG / PNG)</span>
+            <input type="file" id="idCard" accept="image/*" onchange="handleIdUpload(event)"/>
+          </div>
+          <img id="idPreview" alt="College ID preview"/>
+          <div class="error-msg">Please upload a photo of your college ID card.</div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Submit Registration</button>
+      </form>
+
+      <!-- SUCCESS STATE -->
+      <div class="success-box" id="successBox">
+        <div class="tick">🎉</div>
+        <h2>You're Registered!</h2>
+        <p id="successText">Your digital event pass has been generated below. A confirmation notification has been sent to your browser.</p>
+        <canvas id="passCanvas" width="680" height="260"></canvas>
+        <a href="#" class="dl-btn" id="downloadPassBtn" download="campusconnect-event-pass.png">⬇ Download Pass</a>
+        <audio id="successChime" preload="auto">
+          <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg"/>
+        </audio>
+      </div>
+    </section>
+
+    <!-- ════════ SIDE INFO PANEL ════════ -->
+    <aside class="reveal-right">
+      <div class="side-card">
+        <h3>How It Works</h3>
+        <div style="margin-top:1.3rem;">
+          <div class="side-step">
+            <div class="num">1</div>
+            <div class="txt">Fill in your details — progress is saved automatically as a local draft, so you never lose your place.</div>
+          </div>
+          <div class="side-step">
+            <div class="num">2</div>
+            <div class="txt">Detect your city and upload a photo of your college ID for verification.</div>
+          </div>
+          <div class="side-step">
+            <div class="num">3</div>
+            <div class="txt">Submit — we validate every field instantly and flag anything that needs fixing.</div>
+          </div>
+          <div class="side-step">
+            <div class="num">4</div>
+            <div class="txt">Get a confirmation chime, a browser notification, and a personalised, downloadable digital event pass.</div>
+          </div>
+        </div>
+      </div>
+      <div class="side-card">
+        <h3>Privacy Note</h3>
+        <p>Your ID card image and city are used only to verify your registration and are processed entirely in your browser — nothing is uploaded to a server in this demo build.</p>
+      </div>
+    </aside>
+
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">Campus<span>Connect</span></div>
+      <p class="footer-desc">The centralized event platform built exclusively for colleges and universities across India.</p>
+    </div>
+    <div>
+      <div class="footer-heading">Platform</div>
+      <ul class="footer-links">
+        <li><a href="index.html#events">Browse Events</a></li>
+        <li><a href="index.html#colleges">Post an Event</a></li>
+        <li><a href="register.html">Register</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-heading">Students</div>
+      <ul class="footer-links">
+        <li><a href="index.html#events">Find Events Near You</a></li>
+        <li><a href="index.html#community">Join Communities</a></li>
+        <li><a href="register.html">My Registration</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-heading">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 CampusConnect. All rights reserved.</p>
+    <p style="color:rgba(255,255,255,.15);">Built with ⚡ for campus communities everywhere.</p>
+  </div>
+</footer>
+
+<script>
+// ── CUSTOM CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.reg-card,.side-card,.chip').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-grow'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-grow'));
+});
+
+// ── HAMBURGER VISIBILITY ──
+const ham=document.getElementById('hamburger');
+function checkHam(){ham.style.display=window.innerWidth<768?'block':'none';}
+checkHam();window.addEventListener('resize',checkHam);
+function closeMob(){document.getElementById('mob-menu').classList.remove('open');}
+
+// ── SCROLL REVEALS ──
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:.1});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>observer.observe(el));
+
+/* ═══════════════════════════════════════════════
+   REGISTRATION WORKFLOW — HTML5 API INTEGRATIONS
+   ═══════════════════════════════════════════════ */
+
+const DRAFT_KEY = 'cc_registration_draft';
+const form = document.getElementById('regForm');
+const fields = ['name','email','collegeIdNo','college','event'];
+
+// ── CHIP (event-interest) TOGGLES ──
+document.querySelectorAll('#interestGroup .chip').forEach(chip=>{
+  chip.addEventListener('click', () => {
+    const box = chip.querySelector('input');
+    box.checked = !box.checked;
+    chip.classList.toggle('active', box.checked);
+    saveDraft();
+  });
+});
+
+function getInterests(){
+  return Array.from(document.querySelectorAll('#interestGroup input:checked')).map(i=>i.value);
+}
+
+// ── 1. LOCAL STORAGE API — autosave + restore draft ──
+function saveDraft(){
+  const data = {};
+  fields.forEach(f => data[f] = document.getElementById(f).value);
+  data.interests = getInterests();
+  data.city = document.getElementById('cityField').value;
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+  const dot = document.getElementById('draftDot');
+  const status = document.getElementById('draftStatus');
+  dot.style.background = 'var(--lime)';
+  status.textContent = 'Draft saved locally — ' + new Date().toLocaleTimeString();
+  setTimeout(()=>{ dot.style.background = 'rgba(0,229,255,.5)'; }, 600);
+}
+
+function restoreDraft(){
+  const raw = localStorage.getItem(DRAFT_KEY);
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    fields.forEach(f => { if (data[f]) document.getElementById(f).value = data[f]; });
+    if (data.city){
+      document.getElementById('cityField').value = data.city;
+      document.getElementById('geoStatus').textContent = `📍 ${data.city} (restored from draft)`;
+      document.getElementById('geoStatus').classList.add('ok');
+    }
+    if (Array.isArray(data.interests)){
+      document.querySelectorAll('#interestGroup .chip').forEach(chip=>{
+        const box = chip.querySelector('input');
+        if (data.interests.includes(box.value)){
+          box.checked = true;
+          chip.classList.add('active');
+        }
+      });
+    }
+    document.getElementById('draftStatus').textContent = 'Draft restored from your last visit.';
+    document.getElementById('draftDot').style.background = 'var(--lime)';
+  } catch(e) { /* ignore corrupt draft */ }
+}
+restoreDraft();
+form.addEventListener('input', saveDraft);
+
+// ── 2. GEOLOCATION API — detect student city ──
+function detectCity(){
+  const statusEl = document.getElementById('geoStatus');
+  if (!navigator.geolocation){
+    statusEl.textContent = '❌ Geolocation is not supported by this browser.';
+    statusEl.className = 'geo-status err';
+    return;
+  }
+  statusEl.textContent = '⏳ Detecting your location…';
+  statusEl.className = 'geo-status';
+
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const { latitude, longitude } = pos.coords;
+    let cityName = `Lat ${latitude.toFixed(2)}, Lng ${longitude.toFixed(2)}`;
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+      const json = await res.json();
+      cityName = json.address?.city || json.address?.town || json.address?.state_district || cityName;
+    } catch(e) { /* fall back to coordinates if reverse-geocoding fails */ }
+
+    document.getElementById('cityField').value = cityName;
+    statusEl.textContent = `📍 Detected: ${cityName}`;
+    statusEl.className = 'geo-status ok';
+    saveDraft();
+  }, (err) => {
+    const msgs = { 1:'Permission denied.', 2:'Position unavailable.', 3:'Request timed out.' };
+    statusEl.textContent = `❌ ${msgs[err.code] || 'Could not detect location.'}`;
+    statusEl.className = 'geo-status err';
+  }, { timeout: 10000 });
+}
+
+// ── 3. FILE API — college ID upload + preview ──
+let idCardUploaded = false;
+function handleIdUpload(e){
+  const file = e.target.files[0];
+  const preview = document.getElementById('idPreview');
+  const label = document.getElementById('idCardLabel');
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')){
+    label.textContent = '❌ Please upload an image file (JPG/PNG).';
+    idCardUploaded = false;
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    preview.src = ev.target.result;
+    preview.style.display = 'block';
+    label.textContent = `✅ ${file.name} uploaded`;
+    idCardUploaded = true;
+    clearFieldError('f-idcard');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── VALIDATION ──
+function setFieldError(id, show){
+  const el = document.getElementById(id);
+  el.classList.toggle('has-error', show);
+}
+function clearFieldError(id){ setFieldError(id, false); }
+
+function isValidEmail(value){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function validateForm(){
+  let valid = true;
+
+  const name = document.getElementById('name').value.trim();
+  setFieldError('f-name', !name); if (!name) valid = false;
+
+  const email = document.getElementById('email').value.trim();
+  const emailOk = email && isValidEmail(email);
+  setFieldError('f-email', !emailOk); if (!emailOk) valid = false;
+
+  const idNo = document.getElementById('collegeIdNo').value.trim();
+  setFieldError('f-collegeId', !idNo); if (!idNo) valid = false;
+
+  const college = document.getElementById('college').value.trim();
+  setFieldError('f-college', !college); if (!college) valid = false;
+
+  const eventVal = document.getElementById('event').value;
+  setFieldError('f-event', !eventVal); if (!eventVal) valid = false;
+
+  const interests = getInterests();
+  setFieldError('f-interests', interests.length === 0); if (interests.length === 0) valid = false;
+
+  setFieldError('f-idcard', !idCardUploaded); if (!idCardUploaded) valid = false;
+
+  return valid;
+}
+
+// ── 4. NOTIFICATION API — success notification ──
+function fireSuccessNotification(name, eventName){
+  if (!('Notification' in window)) return;
+  Notification.requestPermission().then(permission => {
+    if (permission === 'granted'){
+      new Notification('Registration Successful 🎉', {
+        body: `${name}, you're registered for ${eventName}. See you there!`,
+        tag: 'cc-registration'
+      });
+    }
+  });
+}
+
+// ── AUDIO API — play a short confirmation chime on success ──
+function playSuccessChime(){
+  const chime = document.getElementById('successChime');
+  if (!chime) return;
+  chime.currentTime = 0;
+  chime.play().catch(() => { /* autoplay can be blocked until user interacts; safe to ignore */ });
+}
+
+// ── 5. CANVAS API — generate digital event pass ──
+function generatePass(name, eventName, college){
+  const canvas = document.getElementById('passCanvas');
+  const ctx = canvas.getContext('2d');
+  const ticketId = 'CC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+  const W = canvas.width, H = canvas.height;
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#050b1f'); bg.addColorStop(1, '#0a1530');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  const bar = ctx.createLinearGradient(0, 0, 0, H);
+  bar.addColorStop(0, '#0047FF'); bar.addColorStop(1, '#00E5FF');
+  ctx.fillStyle = bar; ctx.fillRect(0, 0, 8, H);
+
+  ctx.strokeStyle = 'rgba(0,229,255,0.3)'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(1, 1, W - 2, H - 2);
+
+  ctx.font = 'bold 13px Outfit, sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillText('CAMPUSCONNECT', 28, 36);
+
+  ctx.font = '11px Outfit, sans-serif';
+  ctx.fillStyle = 'rgba(0,229,255,0.6)';
+  ctx.fillText('OFFICIAL EVENT PASS', 28, 54);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.beginPath(); ctx.moveTo(28, 68); ctx.lineTo(W - 28, 68); ctx.stroke();
+
+  ctx.font = 'bold 34px "Bebas Neue", Outfit, sans-serif';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(name.toUpperCase(), 28, 118);
+
+  ctx.font = '600 16px Outfit, sans-serif';
+  ctx.fillStyle = '#00E5FF';
+  ctx.fillText(eventName, 28, 148);
+
+  ctx.font = '13px Outfit, sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.fillText(college, 28, 172);
+
+  ctx.beginPath(); ctx.moveTo(28, 190); ctx.lineTo(W - 28, 190); ctx.stroke();
+
+  ctx.font = '12px monospace';
+  ctx.fillStyle = 'rgba(200,255,0,0.75)';
+  ctx.fillText('TICKET ID: ' + ticketId, 28, 212);
+
+  ctx.font = '11px Outfit, sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  ctx.fillText('Valid for one entry · Non-transferable · Powered by CampusConnect', 28, 238);
+
+  ctx.beginPath(); ctx.arc(W - 60, H / 2, 55, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(0,229,255,0.12)'; ctx.lineWidth = 20; ctx.stroke();
+  ctx.beginPath(); ctx.arc(W - 60, H / 2, 32, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(0,71,255,0.25)'; ctx.lineWidth = 12; ctx.stroke();
+
+  canvas.style.display = 'block';
+  document.getElementById('downloadPassBtn').href = canvas.toDataURL('image/png');
+}
+
+// ── FORM SUBMIT ──
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!validateForm()){
+    const firstError = document.querySelector('.has-error');
+    if (firstError) firstError.scrollIntoView({ behavior:'smooth', block:'center' });
+    return;
+  }
+
+  const name = document.getElementById('name').value.trim();
+  const eventName = document.getElementById('event').value;
+  const college = document.getElementById('college').value.trim();
+
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitBtn').textContent = 'Registering…';
+
+  setTimeout(() => {
+    form.style.display = 'none';
+    document.getElementById('successBox').style.display = 'block';
+    document.getElementById('successText').textContent =
+      `${name}, your digital event pass for ${eventName} has been generated below.`;
+    generatePass(name, eventName, college);
+    fireSuccessNotification(name, eventName);
+    playSuccessChime();
+    localStorage.removeItem(DRAFT_KEY);
+  }, 500);
+});
+</script>
+</body>
+</html>
