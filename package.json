@@ -1,0 +1,12 @@
+{
+  "name": "campusconnect",
+  "version": "1.0.0",
+  "description": "College Event Discovery and Registration platform with Express.js backend.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.3"
+  }
+}

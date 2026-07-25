@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Demo — CampusConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --blue:#0047ff; --cyan:#00e5ff; --dark:#05060f; --card:#0d1117; }
+    * { box-sizing:border-box; } body { margin:0; min-height:100vh; display:grid; place-items:center; padding:2rem; background:radial-gradient(circle at top,#0d2850,var(--dark) 55%); color:#fff; font-family:Outfit,sans-serif; }
+    .login-card { width:min(100%,430px); padding:2.5rem; border:1px solid rgba(255,255,255,.12); border-radius:24px; background:rgba(13,17,23,.92); box-shadow:0 26px 70px rgba(0,0,0,.42); }
+    h1 { margin:0; font:400 clamp(2.5rem,8vw,4rem)/.9 'Bebas Neue',sans-serif; letter-spacing:.04em; } h1 span { color:var(--cyan); }
+    p { color:rgba(255,255,255,.62); line-height:1.65; } label { display:block; margin:1rem 0 .45rem; font-size:.8rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    input { width:100%; padding:.85rem 1rem; border:1px solid rgba(255,255,255,.18); border-radius:10px; background:rgba(255,255,255,.05); color:#fff; font:inherit; } input:focus { outline:2px solid var(--cyan); outline-offset:2px; }
+    button { width:100%; margin-top:1.5rem; border:0; border-radius:10px; padding:.9rem; background:var(--blue); color:#fff; font:700 1rem Outfit,sans-serif; cursor:pointer; } button:disabled { opacity:.6; cursor:not-allowed; }
+    #message { min-height:1.5rem; margin-top:1rem; text-align:center; } .ok { color:var(--cyan); } .err { color:#ff7a90; } a { color:var(--cyan); }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <h1>LOGIN <span>DEMO</span></h1>
+    <p>This lab page demonstrates Fetch communication with Express. Demo credentials: <strong>admin / 1234</strong>.</p>
+    <form id="loginForm">
+      <label for="username">Username</label><input id="username" autocomplete="username" required />
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required />
+      <button id="loginButton" type="submit">Test Login Route</button>
+      <div id="message" aria-live="polite"></div>
+    </form>
+    <p><a href="index.html">← Back to CampusConnect</a></p>
+  </main>
+  <script>
+    const form = document.getElementById('loginForm');
+    const message = document.getElementById('message');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = document.getElementById('loginButton');
+      button.disabled = true; message.className = ''; message.textContent = 'Checking login…';
+      try {
+        const response = await fetch('/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ username:document.getElementById('username').value.trim(), password:document.getElementById('password').value }) });
+        const result = await response.json();
+        message.className = result.success ? 'ok' : 'err';
+        message.textContent = result.message;
+      } catch (error) { message.className = 'err'; message.textContent = 'Could not reach Express. Start the project with npm start.'; }
+      finally { button.disabled = false; }
+    });
+  </script>
+</body>
+</html>
