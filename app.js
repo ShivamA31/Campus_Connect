@@ -1,5 +1,6 @@
 const DRAFT_KEY = 'cc_registration_draft';
 const form = document.getElementById('regForm');
+// Passwords are deliberately excluded from the browser's saved registration draft.
 const fields = ['name', 'email', 'phone', 'collegeIdNo', 'department', 'college', 'event'];
 const events = window.CAMPUSCONNECT_EVENTS || [];
 
@@ -182,7 +183,7 @@ document.querySelectorAll('#interestGroup .chip').forEach((chip) => {
 form.addEventListener('input', saveDraft);
 
 // focus and blur events: provide friendly field highlighting for viva demonstration.
-document.querySelectorAll('#regForm input[type="text"], #regForm input[type="email"]').forEach((input) => {
+document.querySelectorAll('#regForm input[type="text"], #regForm input[type="email"], #regForm input[type="password"]').forEach((input) => {
   input.addEventListener('focus', () => input.parentElement.classList.add('is-focused'));
   input.addEventListener('blur', () => input.parentElement.classList.remove('is-focused'));
 });
@@ -265,6 +266,15 @@ function validateForm() {
   const emailOk = email && isValidEmail(email);
   setFieldError('f-email', !emailOk);
   if (!emailOk) valid = false;
+
+  const password = document.getElementById('password').value;
+  const passwordOk = password.length >= 8;
+  setFieldError('f-password', !passwordOk);
+  if (!passwordOk) valid = false;
+
+  const confirmationOk = password.length > 0 && password === document.getElementById('confirmPassword').value;
+  setFieldError('f-confirmPassword', !confirmationOk);
+  if (!confirmationOk) valid = false;
 
   const phone = document.getElementById('phone').value.trim();
   const phoneOk = /^[0-9]{10}$/.test(phone);
@@ -493,6 +503,7 @@ async function submitRegistration() {
   const data = {
     name: document.getElementById('name').value.trim(),
     email: document.getElementById('email').value.trim(),
+    password: document.getElementById('password').value,
     phone: document.getElementById('phone').value.trim(),
     department: document.getElementById('department').value.trim(),
     collegeIdNo: document.getElementById('collegeIdNo').value.trim(),

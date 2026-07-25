@@ -3,47 +3,96 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login Demo — CampusConnect</title>
+  <title>Login — CampusConnect</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --blue:#0047ff; --cyan:#00e5ff; --dark:#05060f; --card:#0d1117; }
-    * { box-sizing:border-box; } body { margin:0; min-height:100vh; display:grid; place-items:center; padding:2rem; background:radial-gradient(circle at top,#0d2850,var(--dark) 55%); color:#fff; font-family:Outfit,sans-serif; }
-    .login-card { width:min(100%,430px); padding:2.5rem; border:1px solid rgba(255,255,255,.12); border-radius:24px; background:rgba(13,17,23,.92); box-shadow:0 26px 70px rgba(0,0,0,.42); }
-    h1 { margin:0; font:400 clamp(2.5rem,8vw,4rem)/.9 'Bebas Neue',sans-serif; letter-spacing:.04em; } h1 span { color:var(--cyan); }
-    p { color:rgba(255,255,255,.62); line-height:1.65; } label { display:block; margin:1rem 0 .45rem; font-size:.8rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
-    input { width:100%; padding:.85rem 1rem; border:1px solid rgba(255,255,255,.18); border-radius:10px; background:rgba(255,255,255,.05); color:#fff; font:inherit; } input:focus { outline:2px solid var(--cyan); outline-offset:2px; }
-    button { width:100%; margin-top:1.5rem; border:0; border-radius:10px; padding:.9rem; background:var(--blue); color:#fff; font:700 1rem Outfit,sans-serif; cursor:pointer; } button:disabled { opacity:.6; cursor:not-allowed; }
-    #message { min-height:1.5rem; margin-top:1rem; text-align:center; } .ok { color:var(--cyan); } .err { color:#ff7a90; } a { color:var(--cyan); }
+    :root { --blue:#0047ff; --cyan:#00e5ff; --lime:#c8ff00; --dark:#05060f; --card:#0d1117; }
+    * { box-sizing:border-box; } html { min-height:100%; }
+    body { min-height:100vh; margin:0; overflow-x:hidden; background:var(--dark); color:#fff; font-family:'Outfit',sans-serif; }
+    body::before { content:''; position:fixed; inset:0; pointer-events:none; opacity:.3; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E"); z-index:3; }
+    .grid { position:fixed; inset:0; z-index:-2; background-image:linear-gradient(rgba(0,71,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(0,71,255,.1) 1px,transparent 1px); background-size:60px 60px; animation:drift 20s linear infinite; }
+    .glow { position:fixed; z-index:-1; width:680px; height:680px; left:50%; top:42%; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle,rgba(0,71,255,.3),transparent 68%); animation:pulse 5s ease-in-out infinite; }
+    @keyframes drift { to { background-position:60px 60px; } } @keyframes pulse { 50% { transform:translate(-50%,-50%) scale(1.13); } }
+    .nav { position:relative; z-index:4; width:min(1180px,calc(100% - 3rem)); margin:auto; padding:1.6rem 0; display:flex; justify-content:space-between; align-items:center; }
+    .logo { color:#fff; text-decoration:none; font-size:1.3rem; font-weight:700; letter-spacing:-.05em; } .logo span { color:var(--cyan); }
+    .nav-link { color:rgba(255,255,255,.65); font-size:.85rem; font-weight:600; text-decoration:none; transition:color .2s; } .nav-link:hover { color:var(--cyan); }
+    main { min-height:calc(100vh - 76px); display:grid; place-items:center; padding:2rem 1.5rem 4rem; }
+    .login-card { width:min(100%,470px); padding:clamp(1.8rem,5vw,3rem); position:relative; overflow:hidden; border:1px solid rgba(0,229,255,.25); border-radius:22px; background:linear-gradient(135deg,rgba(16,23,39,.96),rgba(8,11,22,.96)); box-shadow:0 25px 70px rgba(0,0,0,.48),0 0 60px rgba(0,71,255,.13); }
+    .login-card::before { content:''; position:absolute; left:0; top:0; height:3px; width:100%; background:linear-gradient(90deg,var(--blue),var(--cyan),var(--lime)); }
+    .eyebrow { margin:0 0 .7rem; color:var(--cyan); font-size:.72rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { margin:0; font:400 clamp(3.2rem,12vw,5rem)/.86 'Bebas Neue',sans-serif; letter-spacing:.035em; } h1 span { color:var(--cyan); }
+    .intro { margin:1rem 0 1.8rem; color:rgba(255,255,255,.61); line-height:1.6; }
+    label { display:block; margin:1.1rem 0 .45rem; color:rgba(255,255,255,.78); font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+    .input-wrap { position:relative; } input { width:100%; border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:.95rem 1rem; background:rgba(255,255,255,.045); color:#fff; font:inherit; outline:none; transition:border .2s,box-shadow .2s; } input::placeholder { color:rgba(255,255,255,.28); } input:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(0,229,255,.13); }
+    .toggle { position:absolute; top:50%; right:.7rem; transform:translateY(-50%); border:0; color:var(--cyan); background:transparent; cursor:pointer; font:700 .72rem Outfit,sans-serif; letter-spacing:.06em; }
+    .submit { width:100%; margin-top:1.7rem; padding:1rem; border:0; border-radius:10px; color:#fff; background:var(--blue); box-shadow:0 8px 25px rgba(0,71,255,.35); cursor:pointer; font:700 .9rem Outfit,sans-serif; letter-spacing:.08em; transition:transform .2s,box-shadow .2s; } .submit:hover { transform:translateY(-2px); box-shadow:0 12px 30px rgba(0,71,255,.55); } .submit:disabled { cursor:not-allowed; opacity:.65; transform:none; }
+    .register-note { margin:1.35rem 0 0; text-align:center; color:rgba(255,255,255,.54); font-size:.88rem; } .register-note a { color:var(--cyan); font-weight:700; text-decoration:none; }
+    .signed-in { display:none; text-align:center; padding:.8rem 0 .3rem; } .signed-in .avatar { display:grid; place-items:center; width:68px; height:68px; margin:1rem auto; border:1px solid var(--cyan); border-radius:50%; background:rgba(0,229,255,.1); color:var(--cyan); font-size:1.6rem; font-weight:700; } .signed-in h2 { margin:.5rem 0; font-size:1.5rem; } .signed-in p { color:rgba(255,255,255,.6); line-height:1.6; }
+    .modal { display:none; position:fixed; inset:0; z-index:10; place-items:center; padding:1.5rem; background:rgba(3,4,10,.72); backdrop-filter:blur(7px); } .modal.open { display:grid; } .modal-box { width:min(100%,390px); padding:2rem; border:1px solid rgba(0,229,255,.35); border-radius:18px; background:#0d111c; text-align:center; box-shadow:0 24px 70px #000; } .modal-icon { display:grid; place-items:center; width:58px; height:58px; margin:0 auto 1rem; border-radius:50%; font-size:1.55rem; background:rgba(0,229,255,.12); color:var(--cyan); } .modal.error .modal-icon { background:rgba(255,83,112,.14); color:#ff6e88; } .modal h2 { margin:0; font-size:1.4rem; } .modal p { color:rgba(255,255,255,.64); line-height:1.55; } .modal button { border:0; border-radius:8px; padding:.75rem 1.5rem; color:#fff; background:var(--blue); font:700 .85rem Outfit,sans-serif; cursor:pointer; }
+    @media (max-width:520px) { .nav { width:calc(100% - 2rem); } main { padding:1rem 1rem 3rem; } .login-card { border-radius:17px; } }
   </style>
 </head>
 <body>
-  <main class="login-card">
-    <h1>LOGIN <span>DEMO</span></h1>
-    <p>This lab page demonstrates Fetch communication with Express. Demo credentials: <strong>admin / 1234</strong>.</p>
-    <form id="loginForm">
-      <label for="username">Username</label><input id="username" autocomplete="username" required />
-      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required />
-      <button id="loginButton" type="submit">Test Login Route</button>
-      <div id="message" aria-live="polite"></div>
-    </form>
-    <p><a href="index.html">← Back to CampusConnect</a></p>
+  <div class="grid"></div><div class="glow"></div>
+  <nav class="nav" aria-label="Primary navigation"><a class="logo" href="index.html">Campus<span>Connect</span></a><a class="nav-link" href="register.html">Register for an event →</a></nav>
+  <main>
+    <section class="login-card" aria-labelledby="login-title">
+      <div id="loginContent">
+        <p class="eyebrow">Student portal</p>
+        <h1 id="login-title">WELCOME<br><span>BACK</span></h1>
+        <p class="intro">Sign in to see your CampusConnect profile and event registration.</p>
+        <form id="loginForm">
+          <label for="email">Email address / username</label>
+          <input id="email" type="email" autocomplete="username" placeholder="you@college.edu" required />
+          <label for="password">Password</label>
+          <div class="input-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required /><button class="toggle" id="togglePassword" type="button">SHOW</button></div>
+          <button class="submit" id="loginButton" type="submit">SIGN IN TO CAMPUSCONNECT</button>
+        </form>
+        <p class="register-note">New to CampusConnect? <a href="register.html">Register for an event</a></p>
+      </div>
+      <section class="signed-in" id="signedIn" aria-live="polite">
+        <p class="eyebrow">Signed in</p><div class="avatar" id="avatar">S</div><h2 id="studentName">Student</h2><p>Your CampusConnect account is ready.<br>Enjoy the events!</p><a class="submit" style="display:block;text-decoration:none" href="index.html">EXPLORE EVENTS</a>
+      </section>
+    </section>
   </main>
+  <div class="modal" id="statusModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><div class="modal-icon" id="modalIcon">✓</div><h2 id="modalTitle">Welcome back</h2><p id="modalMessage"></p><button id="modalClose" type="button">Continue</button></div></div>
   <script>
     const form = document.getElementById('loginForm');
-    const message = document.getElementById('message');
+    const modal = document.getElementById('statusModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMessage = document.getElementById('modalMessage');
+    const modalIcon = document.getElementById('modalIcon');
+    function showModal(success, title, message) { modal.classList.toggle('error', !success); modalIcon.textContent = success ? '✓' : '!'; modalTitle.textContent = title; modalMessage.textContent = message; modal.classList.add('open'); }
+    function showProfile(name) { document.getElementById('loginContent').style.display = 'none'; document.getElementById('signedIn').style.display = 'block'; document.getElementById('studentName').textContent = name; document.getElementById('avatar').textContent = name.trim().charAt(0).toUpperCase(); }
+    document.getElementById('togglePassword').addEventListener('click', () => { const password = document.getElementById('password'); const hidden = password.type === 'password'; password.type = hidden ? 'text' : 'password'; document.getElementById('togglePassword').textContent = hidden ? 'HIDE' : 'SHOW'; });
+    document.getElementById('modalClose').addEventListener('click', () => modal.classList.remove('open'));
+    function getLoginUrl() {
+      const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      return isLocalHost && window.location.port !== '3000' ? 'http://localhost:3000/login' : '/login';
+    }
+    async function readLoginResponse(response) {
+      const body = await response.text();
+      if (!body) throw new Error('The login server returned an empty response. Start the project with npm start and open http://localhost:3000/login.html.');
+      try { return JSON.parse(body); }
+      catch (error) { throw new Error('The login server returned an invalid response. Start the project with npm start and open http://localhost:3000/login.html.'); }
+    }
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const button = document.getElementById('loginButton');
-      button.disabled = true; message.className = ''; message.textContent = 'Checking login…';
+      button.disabled = true;
+      button.textContent = 'SIGNING IN...';
       try {
-        const response = await fetch('/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ username:document.getElementById('username').value.trim(), password:document.getElementById('password').value }) });
-        const result = await response.json();
-        message.className = result.success ? 'ok' : 'err';
-        message.textContent = result.message;
-      } catch (error) { message.className = 'err'; message.textContent = 'Could not reach Express. Start the project with npm start.'; }
-      finally { button.disabled = false; }
+        const response = await fetch(getLoginUrl(), { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ email:document.getElementById('email').value.trim(), password:document.getElementById('password').value }) });
+        const result = await readLoginResponse(response);
+        if (!response.ok || !result.success) throw new Error(result.message || 'Incorrect email or password.');
+        localStorage.setItem('cc_logged_in_student', JSON.stringify({ name:result.name, email:document.getElementById('email').value.trim() }));
+        showProfile(result.name);
+        showModal(true, 'Welcome back, ' + result.name + '!', 'You have successfully signed in to CampusConnect.');
+      } catch (error) { showModal(false, 'Login failed', error.message || 'Incorrect email or password. Please try again.'); }
+      finally { button.disabled = false; button.textContent = 'SIGN IN TO CAMPUSCONNECT'; }
     });
+    try { const saved = JSON.parse(localStorage.getItem('cc_logged_in_student')); if (saved && saved.name) showProfile(saved.name); } catch (error) { localStorage.removeItem('cc_logged_in_student'); }
   </script>
 </body>
 </html>

@@ -1458,6 +1458,7 @@
     <a href="index.html#features" onclick="closeMob()">Features</a>
     <a href="index.html#events" onclick="closeMob()">Events</a>
     <a href="index.html#community" onclick="closeMob()">Community</a>
+    <a href="login.html" onclick="closeMob()">Login</a>
     <a href="register.html" onclick="closeMob()" style="color:var(--cyan)">Register →</a>
   </div>
 
@@ -1469,6 +1470,7 @@
       <a href="index.html#events">Events</a>
       <a href="index.html#community">Community</a>
       <a href="index.html#colleges">For Colleges</a>
+      <a href="login.html">Login</a>
       <a href="register.html" class="nav-cta">Register Now</a>
     </div>
     <button onclick="document.getElementById('mob-menu').classList.add('open');this.setAttribute('aria-expanded','true')"
@@ -1507,7 +1509,7 @@
 
           <div class="field-row">
             <div class="field" id="f-email">
-              <label for="email">Email Address *</label>
+              <label for="email">Email Address / Login Username *</label>
               <input type="email" id="email" name="email" placeholder="you@college.edu" autocomplete="email" />
               <div class="error-msg">Please enter a valid email address.</div>
             </div>
@@ -1517,6 +1519,20 @@
               <div class="error-msg">Please enter a valid phone number.</div>
             </div>
           </div>
+
+          <div class="field-row">
+            <div class="field" id="f-password">
+              <label for="password">Create Password *</label>
+              <input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" />
+              <div class="error-msg">Please choose a password with at least 8 characters.</div>
+            </div>
+            <div class="field" id="f-confirmPassword">
+              <label for="confirmPassword">Confirm Password *</label>
+              <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Enter your password again" autocomplete="new-password" />
+              <div class="error-msg">Passwords do not match.</div>
+            </div>
+          </div>
+          <p style="margin:-.5rem 0 1.6rem;font-size:.78rem;color:rgba(255,255,255,.52);">Your email and password will be used to sign in to CampusConnect after registration.</p>
 
           <div class="field-row">
             <div class="field" id="f-collegeId">
